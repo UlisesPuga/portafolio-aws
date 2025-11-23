@@ -1,0 +1,36 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Description: Portafolio personal con S3 hosting
+
+Resources:
+  PortafolioBucket:
+    Type: AWS::S3::Bucket
+    Properties:
+      BucketName: !Sub "portafoliouimp-${AWS::AccountId}"
+      WebsiteConfiguration:
+        IndexDocument: index.html
+        ErrorDocument: error.html
+      PublicAccessBlockConfiguration:
+        BlockPublicAcls: false
+        IgnorePublicAcls: false
+        BlockPublicPolicy: false
+        RestrictPublicBuckets: false
+
+  # Política para hacer el bucket público
+  PortfolioBucketPolicy:
+    Type: AWS::S3::BucketPolicy
+    Properties:
+      Bucket: !Ref PortafolioBucket
+      PolicyDocument:
+        Statement:
+          - Effect: Allow
+            Principal: "*"
+            Action: "s3:GetObject"
+            Resource: !Sub "${PortafolioBucket.Arn}/*"
+
+Outputs:
+  WebsiteURL:
+    Description: URL del sitio web
+    Value: !GetAtt PortafolioBucket.WebsiteURL
+  BucketName:
+    Description: Nombre del bucket S3
+    Value: !Ref PortafolioBucket
